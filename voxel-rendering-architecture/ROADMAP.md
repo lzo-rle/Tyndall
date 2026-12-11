@@ -11,44 +11,48 @@ This roadmap is the execution order. Do not skip acceptance gates. A task is not
 
 ## Stage 0 — Repository and build foundation
 
-- [ ] Create Fabric 1.20.1 client project with Java 17 and pinned dependency versions.
-- [ ] Add MIT license and project metadata placeholders without inventing an owner/name.
-- [ ] Create package skeleton from `ARCHITECTURE.md`.
-- [ ] Add CI for Gradle build and CPU-side unit tests.
+- [x] Create Fabric 1.20.1 client project with Java 17 and pinned dependency versions.
+- [x] Add MIT license and project metadata placeholders without inventing an owner/name.
+- [x] Create package skeleton from `ARCHITECTURE.md`.
+- [-] Add CI for Gradle build and CPU-side unit tests. Workflow added; first GitHub run pending.
 - [ ] Verify client entrypoint loads and exits in a clean vanilla instance.
-- [ ] Record exact build/runtime versions in `COMPATIBILITY.md`.
+- [-] Record exact build/runtime versions in `COMPATIBILITY.md`. Build versions recorded; runtime versions not yet observed.
 
 **Gate:** clean build, client starts, no GL objects or render hooks created prematurely.
+
+**Status 2026-12-10:** `./gradlew build` passes (Loom 1.6.12, Gradle 8.8, JDK 17). Client start is **not** verified: this build environment has no GPU, display or game assets. Stage 0 gate is therefore not passed yet.
 
 ## Stage 1 — Core OpenGL engine and debug cubes
 
 ### 1A. Context and capabilities
-- [ ] Initialize capability detection only after Minecraft's GL context is current.
-- [ ] Implement immutable `GLCapabilitiesProfile` and startup summary.
-- [ ] Verify baseline shader language/profile and optional capability flags.
+- [x] Initialize capability detection only after Minecraft's GL context is current.
+- [x] Implement immutable `GLCapabilitiesProfile` and startup summary.
+- [-] Verify baseline shader language/profile and optional capability flags. Shader is GLSL 1.50 and packaged; it has not been compiled by a driver yet.
 - [ ] Add development-only GL debug output when supported.
 
 ### 1B. Resource and state safety
-- [ ] Implement shader loading/compilation with complete error logs.
-- [ ] Implement GL resource ownership/tracking and teardown.
-- [ ] Implement pass-level scoped state handling for only the states the pass changes.
-- [ ] Add framebuffer/viewport validation helpers.
+- [x] Implement shader loading/compilation with complete error logs.
+- [x] Implement GL resource ownership/tracking and teardown.
+- [x] Implement pass-level scoped state handling for only the states the pass changes.
+- [x] Add framebuffer/viewport validation helpers.
 
 ### 1C. Streaming and geometry
-- [ ] Implement baseline orphaning upload buffer.
-- [ ] Implement persistent ring buffer only when `ARB_buffer_storage` is available.
-- [ ] Add immutable unit cube mesh.
-- [ ] Add packed 32-byte instance record and CPU packing tests.
-- [ ] Implement instanced draw using one `glDrawElementsInstanced` call.
-- [ ] Use texture-buffer lookup on the baseline path or instanced attributes on a supported path.
+- [x] Implement baseline orphaning upload buffer.
+- [ ] Implement persistent ring buffer only when `ARB_buffer_storage` is available. Deferred: the Stage 1 pass uses the baseline path only (see ADR-010).
+- [x] Add immutable unit cube mesh.
+- [x] Add packed 32-byte instance record and CPU packing tests.
+- [x] Implement instanced draw using one `glDrawElementsInstanced` call.
+- [x] Use texture-buffer lookup on the baseline path or instanced attributes on a supported path.
 
 ### 1D. Render integration
-- [ ] Register the debug pass at `WorldRenderEvents.LAST`.
-- [ ] Add F8 toggle, disabled by default.
-- [ ] Validate camera-relative transforms and depth occlusion.
+- [x] Register the debug pass at `WorldRenderEvents.LAST`.
+- [x] Add F8 toggle, disabled by default.
+- [-] Validate camera-relative transforms and depth occlusion. Uses the LAST matrix stack with its translation removed; needs a runtime check.
 - [ ] Validate state restoration with HUD, hand, resize, Fabulous and world transitions.
 
 **Stage 1 acceptance gate:** 1,000 debug cubes, one instanced draw call, no known GL errors/state corruption/resource leaks on the baseline path. Do not begin Stage 2 until this passes.
+
+**Status 2026-12-10:** Stage 1 is implemented and builds; 4 CPU unit tests pass. The gate is **not** passed: no Minecraft client was launched, so no frame, draw-call count, GL error or state-restoration observation exists yet.
 
 ## Stage 2 — Emitter cache and volumetric scattering
 
@@ -120,5 +124,7 @@ This roadmap is the execution order. Do not skip acceptance gates. A task is not
 - [ ] Build release artifact and test a clean installation.
 
 ## Current focus
+
+**Stage 0 and Stage 1 runtime verification.** Run the client, then complete the unchecked items above. No Stage 2 code before the Stage 1 gate passes.
 
 **Only Stage 0 and Stage 1 are in scope until the Stage 1 gate passes.** The AI must not pre-implement voxel structures or volumetric shaders while the GL lifecycle and state handling are still unverified.
