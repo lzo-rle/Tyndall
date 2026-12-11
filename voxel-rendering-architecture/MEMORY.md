@@ -16,6 +16,13 @@ This file is the compact source of truth between coding sessions. Keep it factua
 - Architecture and staged roadmap drafted.
 - No implementation milestone should be marked complete until its acceptance gate passes.
 - Current implementation focus: Stage 0, then Stage 1 only.
+- **2026-12-10:** Gradle project created (Minecraft 1.20.1, Fabric Loader 0.15.11, Fabric API 0.92.2+1.20.1, Yarn 1.20.1+build.10, Loom 1.6.12, Gradle 8.8, Java 17).
+- Stage 1 code exists: capability probe, shader loader, resource tracker, scoped state guard, orphaning streaming buffer, immutable cube mesh, 32-byte instance records, one instanced draw at `WorldRenderEvents.LAST`, F8 toggle (default off).
+- `./gradlew build` passes and 4 CPU unit tests pass (instance record layout and palette).
+- Stage 1 review (2026-12-10): shader attribute indices are bound before link; the pass fills its CPU instance buffer once; every GL object is released through one tracker; the state guard restores only the states the pass changes.
+- **Not runtime-tested:** no Minecraft client has been launched (the build environment has no GPU or display). The Stage 1 acceptance gate is open.
+- Placeholder identifiers: mod id `voxelrender`, package `com.example.voxelrender`, Maven group `com.example.voxelrender`. Renaming them is a user decision.
+- Not implemented yet: persistent ring buffer, instanced-attribute path, GL debug output, any Stage 2/3 code.
 
 ## Locked technical constraints
 
@@ -65,6 +72,7 @@ This file is the compact source of truth between coding sessions. Keep it factua
 
 ## Known open questions
 
+- Whether the matrix stack at `WorldRenderEvents.LAST` is the unmodified world model-view matrix under vanilla, Fabulous, Sodium and Iris. The debug pass assumes yes and strips its translation.
 - Exact active scene color/depth attachment behavior under vanilla normal, vanilla Fabulous and each supported optional renderer version.
 - Exact pinned Fabric Loader/Fabric API/Sodium/Iris versions for the first compatibility matrix.
 - Final public mod name, package name and mod ID.

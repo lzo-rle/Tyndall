@@ -64,6 +64,9 @@ No benchmark has been performed as part of the architecture draft.
 | Date | Build/commit | Hardware + driver | Scene/settings | Feature | p50 | p95 | p99 | Max | Notes |
 |---|---|---|---|---|---:|---:|---:|---:|---|
 | — | — | — | — | — | — | — | — | — | No measurements recorded yet. |
+| 2026-12-10 | 0.1.0-stage1 | build host only, no GPU/display | — | debug cubes (1,000 instances) | not measured | not measured | not measured | not measured | Build and unit tests only; no client ran. |
+
+Stage 1 predicts but does not measure roughly 32 KB of instance data per frame (1,000 x 32 B) and one draw call. Treat that as a design note, not a result.
 
 ## 6. Regression interpretation
 
